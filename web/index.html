@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Rattle to WebAssembly · Just Because Labs</title>
+    <style>__STYLE__</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>
+          <svg width="33" height="26" viewBox="0 0 38 28" aria-hidden="true">
+            <path
+              d="M2 24L15 4l6 9 4-6 11 17zM10 24l7-10 7 10m-5 0 6-9 6 9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Just Because Labs
+        </strong>
+        <div class="tags">
+          <a
+            href="https://github.com/justbecauselabs/rattle-wasm"
+            style="color:inherit;font-weight:600;font-size:13px"
+          >
+            GitHub ↗
+          </a>
+          <span class="tag">Rattle → Rust → Wasm</span>
+          <span class="tag" id="ready">Starting</span>
+        </div>
+      </header>
+      <div class="row head">
+        <div>
+          <span class="kicker">Rattle in the browser &nbsp; / &nbsp; 01</span>
+          <h1>Alpine light</h1>
+        </div>
+        <p>
+          Drag to orbit the ridge or change the sun. A WebAssembly worker traces
+          each bounce of light on your device.
+        </p>
+      </div>
+      <section>
+        <div>
+          <figure>
+            <canvas
+              id="view"
+              width="640"
+              height="400"
+              aria-label="Live path-traced diorama of a procedural mountain pass. Use the angle slider to rotate."
+            ></canvas>
+            <span class="legend" id="legend">Preparing terrain</span>
+            <figcaption id="timing">Building scene</figcaption>
+            <progress
+              id="loading"
+              max="24"
+              value="0"
+              aria-label="Render progress"
+            ></progress>
+          </figure>
+          <div class="row foot">
+            <span id="shapeCount">1,296 sampled elevations</span>
+            <span id="res">Four light bounces</span>
+          </div>
+        </div>
+        <aside>
+          <div>
+            <div class="label">Sun position</div>
+            <nav id="sun" aria-label="Sun position">
+              <button data-val="0" aria-pressed="true">Sunrise</button>
+              <button data-val="1" aria-pressed="false">Midday</button>
+              <button data-val="2" aria-pressed="false">Dusk</button>
+            </nav>
+          </div>
+          <div>
+            <div class="label">Surface</div>
+            <nav id="surface" aria-label="Surface geometry">
+              <button data-val="1" aria-pressed="true">Terrain mesh</button>
+              <button data-val="0" aria-pressed="false">Original solids</button>
+            </nav>
+          </div>
+          <div>
+            <label class="label" for="angle">
+              View angle
+              <output for="angle" id="angleText">29°</output>
+            </label>
+            <input
+              type="range"
+              id="angle"
+              min="-55"
+              max="55"
+              value="29"
+              step="1"
+            />
+          </div>
+          <div class="controls">
+            <label>
+              <input type="checkbox" id="flags" checked />
+              Route flags
+            </label>
+            <button id="reset">Reset view</button>
+          </div>
+          <div>
+            <div class="label">Samples per pixel</div>
+            <nav id="quality" aria-label="Samples per pixel">
+              <button data-val="4" aria-pressed="false">4</button>
+              <button data-val="24" aria-pressed="true">24</button>
+              <button data-val="289" aria-pressed="false">289</button>
+            </nav>
+          </div>
+          <article>
+            <h2>Compare ray traversal</h2>
+            <p id="explain">
+              Compare the same rays with and without the spatial index. Each
+              test checks every output pixel.
+            </p>
+            <button id="test">Run comparison ↗</button>
+            <p id="result" role="status" aria-live="polite"></p>
+          </article>
+        </aside>
+      </section>
+      <details>
+        <summary>How this experiment works</summary>
+        <p>
+          Eight source modules from
+          <a
+            href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer"
+          >
+            Anthropic’s Rattle path tracer
+          </a>
+          were translated to Rust and compiled to WebAssembly. This demo runs on
+          a CPU worker. It uses a new scalar bounding volume hierarchy to skip
+          groups of objects a ray cannot hit. The original x86 compiler and
+          proof guarantees do not carry over.
+        </p>
+        <p>
+          The original solids view uses blocks and spheres. Terrain mesh adds a
+          triangle intersection routine and smoothly interpolated normals. Both
+          use a 36 × 36 grid of procedural heights. Sun, materials, trees and
+          the route are generated locally.
+        </p>
+        <p>
+          The comparison runs three ordered pairs on a small fixed image with
+          matching camera, seed, materials and 289 samples per pixel. It
+          includes building the index and measuring the rendering calls. It
+          excludes downloading, compiling the module, constructing shared scene
+          geometry, pixel copying and display. The result compares search
+          algorithms within the same Wasm module.
+        </p>
+        <a href="#" id="credits" download="rattle-notices.txt">
+          Source credits and licenses
+        </a>
+        ·
+        <a href="https://github.com/justbecauselabs/rattle-wasm">
+          Code and build guide ↗
+        </a>
+      </details>
+    </main>
+    <script id="data" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      __CLIENT__
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+docs/index.html linguist-generated=true
+upstream/** linguist-vendored=true
+licenses/** linguist-vendored=true

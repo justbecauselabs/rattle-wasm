@@ -1,0 +1,14 @@
+Rattle to WebAssembly
+Copyright 2026 Just Because Labs
+
+This product includes software developed at Anthropic PBC.
+Eight unmodified .rt files from Anthropic Rattle, revision
+3237c1496bb7566637d2bacf51c67d8c984d4e56, are in upstream/.
+The corresponding compiler inputs in build/ are modified by scripts/translate.py.
+The Wasm and HTML distributions include those changes.
+
+The underlying renderer includes code based on Intel Embree (Copyright
+2009–2021 Intel Corporation) and pbrt (Copyright 1998–2020 Matt Pharr,
+Wenzel Jakob, and Greg Humphreys). See licenses/ for the upstream notices
+and license texts. The full upstream notices also cover components absent here.
+This is an independent project. No endorsement by the upstream authors is implied.

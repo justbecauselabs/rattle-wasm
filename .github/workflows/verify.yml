@@ -1,0 +1,25 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile the pinned renderer
+        run: |
+          rustup target add wasm32-unknown-unknown
+          ./build.sh
+      - name: Check source pins, Wasm API, and rendered pixels
+        run: |
+          python3 tests/pins.py
+          node tests/api.cjs
+          node tests/offline.cjs
+          node tests/pixels.cjs
