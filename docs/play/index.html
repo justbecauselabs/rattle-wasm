@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Snow globe · Wasm playground · Just Because Labs</title>
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="https://github.com/justbecauselabs/rattle-wasm"><svg width="35" height="26" viewBox="0 0 38 28" aria-hidden="true"><path d="M2 24L15 4l6 9 4-6 11 17zM10 24l7-10 7 10m-5 0 6-9 6 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>Just Because Labs</a>
+    <nav><a href="../compare.html">Benchmark ↗</a><a href="https://github.com/justbecauselabs/rattle-wasm/tree/main/packages">Packages ↗</a></nav>
+  </header>
+  <div class="switch" aria-label="Select a scene">
+    <a href="#globe" id="globe"><span>01</span> Snow globe</a>
+    <a href="#marbles" id="marbles"><span>02</span> Mirror marbles</a>
+  </div>
+  <section>
+    <div class="stage">
+      <canvas id="view" width="960" height="800" tabindex="0" aria-label="Snow globe. Drag to stir the flakes or press Space to shake."></canvas>
+      <button id="pause" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+      <span id="state" role="status">Loading Wasm…</span>
+    </div>
+    <div class="controls">
+      <div class="kicker">Wasm playground &nbsp; / &nbsp; <span id="number">01</span></div>
+      <h1 id="title">Snow globe</h1>
+      <p id="guide">Shake a pocket-sized mountain. Sweep your finger through the snow to send the flakes spinning.</p>
+      <button class="action" id="action" disabled>Shake the globe</button>
+      <div class="settings">
+        <div class="row"><label for="backend">Math engine</label>
+        <select id="backend"><option value="rattle-wasm">Rattle</option><option value="rust-wasm">Rust</option><option value="zerolang-wasm">Zerolang</option></select></div>
+        <div class="row"><span id="option">Light</span><div id="options" role="group" aria-labelledby="option"></div></div>
+        <div class="row"><label for="density" id="measure">Snowflakes</label><output for="density" id="value"></output></div>
+        <input type="range" id="density" min="100" max="3600" step="100" value="1800">
+      </div>
+      <div class="bottom"><button id="reset">Reset scene</button><button id="save" disabled>Save image ↓</button></div>
+    </div>
+  </section>
+  <aside><strong id="tech"></strong><span id="detail"></span></aside>
+  <footer><a href="../">Trace the alpine pass ↗</a><a href="https://github.com/justbecauselabs/rattle-wasm/tree/main/docs/play">View source ↗</a></footer>
+</main>
+<script type="module" src="play.js"></script>
+</body>
+</html>

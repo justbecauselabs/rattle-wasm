@@ -1,16 +1,41 @@
 # Rattle to WebAssembly
 
-**TL;DR** — We turned eight modules from [Anthropic’s Rattle ray tracer](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer) into a working browser renderer. A small translator produces Rust, then Rust compiles to WebAssembly. The result runs on the CPU in a worker, even offline. You can reuse the approach to move expensive math off the UI thread and test whether the time saved outweighs moving the data.
+**TL;DR** — Run an [Anthropic Rattle ray tracer](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer) in the browser, or take just the graphics math. We translated eight Rattle modules through Rust to WebAssembly. The three math packages share an API so you can compare speed and image quality on your own hardware.
 
-[**Trace the mountain**](https://justbecauselabs.github.io/rattle-wasm/) · [**Benchmark your browser**](https://justbecauselabs.github.io/rattle-wasm/compare.html) · [Porting guide](PORTING.md) · [Offline renderer](https://github.com/justbecauselabs/rattle-wasm/releases/latest/download/alpine-light.html)
+[**Play with the demos**](https://justbecauselabs.github.io/rattle-wasm/play/) · [**Run the benchmark**](https://justbecauselabs.github.io/rattle-wasm/compare.html) · [**Download packages**](#download-a-package) · [Porting guide](PORTING.md)
+
+| [Shake the snow globe](https://justbecauselabs.github.io/rattle-wasm/play/#globe) | [Throw the mirror marbles](https://justbecauselabs.github.io/rattle-wasm/play/#marbles) |
+| --- | --- |
+| [![An alpine scene with falling snow inside a glass globe](assets/globe.webp)](https://justbecauselabs.github.io/rattle-wasm/play/#globe) | [![Reflective marbles floating above a dark field of rings](assets/marbles.webp)](https://justbecauselabs.github.io/rattle-wasm/play/#marbles) |
+| Drag through the flakes and switch the light from dawn to dusk. A worker traces the mountain once per light setting. | Fling a marble, switch on gravity or launch the whole set. Change the math engine in either scene. |
+
+## Download a package
+
+These are self-contained npm tarballs from [release v0.2.0](https://github.com/justbecauselabs/rattle-wasm/releases/tag/v0.2.0). Each includes a browser and Node loader, TypeScript declarations, the compiled binary and examples. No compiler or registry account required.
+
+| Package | What you get | Installable archive | Raw Wasm |
+| --- | --- | --- | --- |
+| Rattle | Translated vectors, reflections, tone mapping and sampling | [Download .tgz](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/rattle-wasm-0.2.0.tgz) | [18,486 B](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/rattle-wasm.wasm) |
+| Rust | Independent implementations of the same five operations | [Download .tgz](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/rust-wasm-0.2.0.tgz) | [18,551 B](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/rust-wasm.wasm) |
+| Zerolang | Direct Wasm with SIMD for cached sampling | [Download .tgz](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/zerolang-wasm-0.2.0.tgz) | [768 B](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/zerolang-wasm.wasm) |
+| Alpine | Full Rattle-based path tracer and mountain scene | [Download .tgz](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/alpine-wasm-0.2.0.tgz) | [53,736 B](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/alpine-wasm.wasm) |
+
+```sh
+npm install https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/rattle-wasm-0.2.0.tgz
+```
+
+```js
+import { create } from '@justbecauselabs/rattle-wasm';
+const math = await create();
+const result = math.process('mirror', new Float64Array([1, -2, 3, 0, 1, 0]));
+// Float64Array [1, 2, 3]
+```
+
+[Browser imports and API examples](packages/) · [SHA-256 checksums](https://github.com/justbecauselabs/rattle-wasm/releases/download/v0.2.0/SHA256SUMS) · [Offline renderer](https://github.com/justbecauselabs/rattle-wasm/releases/latest/download/alpine-light.html)
+
+## What changed performance?
 
 Rattle’s sampler uses **289 repeating patterns**. Caching those patterns cut a batch of 4,096 requests from **69.86 to 8.76 µs in Chrome** and **65.00 to 7.32 µs in Safari**, including copies. The experiment also shows where typed JavaScript wins.
-
-[![Alpine light, a path-traced snowy mountain pass with sunlit trees, a timber cabin and a line of red flags](assets/ridge.png)](https://justbecauselabs.github.io/rattle-wasm/)
-
-*The included renderer produced this 704 × 440 frame at 48 samples per pixel. The live view starts with a still, then replaces it with progressively traced pixels.*
-
-This independent experiment by **Just Because Labs** supports the eight pinned modules only. The translation drops proof annotations. Rattle’s formal guarantees do not transfer to this build. The alpine renderer is a 53,736-byte Wasm module in the reference build. We added a bounding volume hierarchy (BVH), a triangle mesh, a procedural scene and the browser UI.
 
 ## Rattle, Rust, Zerolang or JavaScript?
 
@@ -21,11 +46,17 @@ This independent experiment by **Just Because Labs** supports the eight pinned m
 | Chrome on M4 | 71.29 µs | 8.76 µs | 8.63 µs | **7.73 µs** |
 | Safari on M4 | 72.22 µs | 7.32 µs | 7.25 µs | **6.35 µs** |
 
-The Rattle and Rust paths build their tables independently and share the lookup loop. Zerolang uses hand-authored Wasm SIMD. Rust won when computing samples from scratch. JavaScript won normalization and tone mapping in both browsers. For reflections, Zerolang won in Chrome and JavaScript won in Safari.
+The three comparable math packages serve the same API. Alpine renders entire scenes and is measured separately below. The Rattle and Rust paths build their tables independently and share the lookup loop. Zerolang uses hand-authored Wasm SIMD. Rust won when computing samples from scratch. JavaScript won normalization and tone mapping in both browsers. For reflections, Zerolang won in Chrome and JavaScript won in Safari.
 
 These are warm CPU batch times on one shared Apple M4, including copies into and out of Wasm. Each cell is the median of three 14-round runs. [See all results, limitations and source](examples/) or [inspect the raw rounds](examples/results/). Game FPS and physical phone performance are separate measurements.
 
 ## Try the alpine renderer
+
+[![Alpine light, a path-traced snowy mountain pass with sunlit trees, a timber cabin and a line of red flags](assets/ridge.png)](https://justbecauselabs.github.io/rattle-wasm/)
+
+*The included renderer produced this 704 × 440 frame at 48 samples per pixel. The live view starts with a still, then replaces it with progressively traced pixels.*
+
+This independent experiment by **Just Because Labs** supports the eight pinned modules only. The translation drops proof annotations. Rattle’s formal guarantees do not transfer to this build. The alpine renderer is a 53,736-byte Wasm module in the reference build. We added a bounding volume hierarchy (BVH), a triangle mesh, a procedural scene and the browser UI.
 
 1. Open the [demo](https://justbecauselabs.github.io/rattle-wasm/) or double-click `docs/index.html` in a local checkout.
 2. Switch between **Original solids** and **Terrain mesh**. Both views use the same height field. Try **Dusk** to see the cabin lights.
@@ -61,6 +92,7 @@ node tests/api.cjs
 node tests/offline.cjs
 node tests/pixels.cjs
 node tests/comparisons.cjs
+node tests/packages.mjs
 node examples/bench.cjs 4096
 ```
 
@@ -72,6 +104,7 @@ To reproduce the cover image, run `node scripts/poster.cjs` and rebuild the HTML
 npm install --no-save --package-lock=false playwright-core
 node tests/browser.mjs chrome touch
 node tests/browser.mjs safari
+node tests/play.mjs chrome touch safari
 ```
 
 Screenshots and timing records go into `build/browser/`. The touch test emulates a small screen in Chrome. It does not measure a physical phone.

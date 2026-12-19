@@ -4,3 +4,6 @@ docs/index.html linguist-generated=true
 upstream/** linguist-vendored=true
 licenses/** linguist-vendored=true
 docs/compare.html linguist-generated=true
+docs/pkg/** linguist-generated=true
+*.webp binary
+*.wasm binary

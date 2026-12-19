@@ -25,3 +25,4 @@ jobs:
           node tests/pixels.cjs
           node tests/comparisons.cjs
           python3 examples/results/summary.py
+          node tests/packages.mjs

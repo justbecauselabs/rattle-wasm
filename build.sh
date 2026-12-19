@@ -7,3 +7,4 @@ rustc --edition=2021 --crate-type cdylib --target wasm32-unknown-unknown \
   build/lib.rs -o build/rattle.wasm
 python3 scripts/bundle.py
 ./examples/build.sh
+python3 scripts/packages.py
