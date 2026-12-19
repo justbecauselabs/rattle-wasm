@@ -2,6 +2,8 @@
 
 [**Run the browser comparison**](https://justbecauselabs.github.io/rattle-wasm/compare.html) · [Raw measurements](results/) · [Porting guide](../PORTING.md)
 
+[**Compare the assembly edition**](https://justbecauselabs.github.io/rattle-wasm/assembly/) against each original build. Switch between a path-traced image and its pixel difference, then measure the effect of copies and validation. The [reproduction guide](../assembly/) includes the full paired runs.
+
 Start with **4,096 records** and **With copies**. This is the cost when your application owns the inputs and needs the results back. Switch to **Resident** to see the cost when the buffers live in Wasm. In Safari that switch changes which implementation wins the reflection test.
 
 The picture is a second, smaller renderer built for this comparison. A worker shades a chrome sphere at four samples per pixel. It renders the same frame with JS, each of three Wasm modules, and a mix chosen from your timings. A single mismatched channel stops the comparison. Move the sun to check the selected code against JS under different lighting.

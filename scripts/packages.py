@@ -1,4 +1,5 @@
 """Assemble deterministic, dependency-free npm tarballs and self-hosted modules."""
+import sys
 import gzip
 import hashlib
 import io
@@ -7,9 +8,11 @@ from pathlib import Path
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.0"
+ASSEMBLY = "--assembly" in sys.argv
+VERSION = "0.3.0-asm.1" if ASSEMBLY else "0.2.0"
+BUILD = ROOT / ("assembly/build" if ASSEMBLY else "build")
 SOURCE = ROOT / "packages"
-ARTIFACTS = ROOT / "build/release"
+ARTIFACTS = ROOT / ("docs/assembly/packages" if ASSEMBLY else "build/release")
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 BASE = "https://github.com/justbecauselabs/rattle-wasm"
 specs = {
@@ -47,13 +50,23 @@ for name, (binary, desc) in specs.items():
         "exports": {".": {"types": "./index.d.ts", "default": "./index.js"},
                     "./module.wasm": f"./{name}.wasm"},
     }
-    wasm = (ROOT / f"build/{binary}.wasm").read_bytes()
+    if ASSEMBLY:
+        if renderer:
+            binary = "alpine"
+        desc += " · assembly experiment"
+        meta["description"] = desc
+        meta["private"] = True
+    wasm = (BUILD / f"{binary}.wasm").read_bytes()
     loader = (SOURCE / "loader.mjs").read_text().replace("__NAME__", name)
     if renderer:
         loader += "\n" + (ROOT / "web/scene.js").read_text()
-    loader += "\n" + (SOURCE / f"{api}.mjs").read_text()
+    api_source = BUILD if ASSEMBLY and not renderer else SOURCE
+    loader += "\n" + (api_source / f"{api}.mjs").read_text()
     types = f"export const backend: '{name}';\nexport const wasmURL: URL;\n"
     readme = (SOURCE / "README.md").read_text().replace("](../", f"]({BASE}/tree/v{VERSION}/")
+    if ASSEMBLY:
+        readme = (f"Experimental build for local installation. See [the comparison]({BASE}/tree/main/assembly). "
+                  "The included Wasm and wrapper differ from v0.2.0.\n")
     example = "renderer.render({width: 64, height: 40}).data.length" if renderer else (
         "renderer.process('unit', new Float64Array([3, 4, 0]))")
     readme = (f"# {meta['name']}\n\n{desc}.\n\n```js\nimport {{ create }} from '{meta['name']}';\n"
@@ -76,7 +89,7 @@ for name, (binary, desc) in specs.items():
     save(f"{name}-{VERSION}.tgz", pack(files))
     save(f"{name}.wasm", wasm)
 
-for file, name in [("index", "alpine-light"), ("compare", "compare")]:
+for file, name in ([] if ASSEMBLY else [("index", "alpine-light"), ("compare", "compare")]):
     save(name + ".html", (ROOT / f"docs/{file}.html").read_bytes())
 (ARTIFACTS / "SHA256SUMS").write_text("".join(
     f"{digest}  {name}\n" for name, digest in sorted(release.items())

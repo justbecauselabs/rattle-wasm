@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url),
   Bench = require('../examples/suite.js');
 const dir = resolve(process.env.RELEASE_DIR || 'build/release');
-const tag = '0.2.0',
+const tag = process.env.PACKAGE_VERSION || '0.2.0',
   temp = await mkdtemp(join(tmpdir(), 'graphics-ports-'));
 const names = ['rattle-wasm', 'rust-wasm', 'zerolang-wasm', 'alpine-wasm'];
 try {

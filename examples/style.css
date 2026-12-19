@@ -407,3 +407,15 @@ footer {
     white-space: nowrap;
   }
 }
+
+.assembly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  border-block: 1px solid var(--rule);
+  padding: 16px 0;
+  color: var(--sky);
+  font-size: 14px;
+}
+.assembly a { color: var(--acid); font-weight: 650; }

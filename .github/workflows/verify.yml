@@ -13,6 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify assembly demo, archived pairs and all four downloads
+        run: |
+          node tests/assembly.mjs
+          PACKAGE_VERSION=0.3.0-asm.1 RELEASE_DIR=docs/assembly/packages node tests/packages.mjs
       - name: Compile the pinned renderer
         run: |
           rustup target add wasm32-unknown-unknown
