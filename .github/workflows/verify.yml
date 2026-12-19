@@ -23,3 +23,5 @@ jobs:
           node tests/api.cjs
           node tests/offline.cjs
           node tests/pixels.cjs
+          node tests/comparisons.cjs
+          python3 examples/results/summary.py

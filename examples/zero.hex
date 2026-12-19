@@ -1,0 +1,113 @@
+; Five original, hand-authored Zerolang wasm32-browser routines.
+; Each export takes a record count in [0, 16384]. Inputs start at 0.
+; All results start at 0xc0000. The 21-page memory is fixed and private.
+; Section and function lengths are padded to five bytes.
+00 61 73 6d 01 00 00 00
+01 85 80 80 80 00 01 60 01 7f 00  ; type (i32) -> ()
+03 86 80 80 80 00 05 00 00 00 00 00 ; five functions
+05 84 80 80 80 00 01 01 15 15     ; memory min = max = 21
+07 b7 80 80 80 00 06
+06 6d 65 6d 6f 72 79 02 00        ; memory
+04 75 6e 69 74 00 00              ; unit
+06 6d 69 72 72 6f 72 00 01        ; mirror
+07 64 65 76 65 6c 6f 70 00 02     ; develop
+07 73 61 6d 70 6c 65 73 00 03     ; samples
+06 63 61 63 68 65 64 00 04        ; cached
+0a 94 85 80 80 00 05              ; code
+
+; unit(n) — normalize XYZ triples. Locals 1,2 are byte cursors.
+f9 80 80 80 00
+02 02 7f 04 7c
+20 00 41 80 80 01 4b 04 40 00 0b ; trap if n > 16384 (unsigned)
+20 00 45 04 40 0f 0b             ; zero count
+41 80 80 30 21 02
+03 40
+  20 01 2b 03 00 22 03 20 03 a2   ; x*x
+  20 01 2b 03 08 22 04 20 04 a2 a0
+  20 01 2b 03 10 22 05 20 05 a2 a0 9f 21 06
+  20 02 20 03 20 06 a3 39 03 00
+  20 02 20 04 20 06 a3 39 03 08
+  20 02 20 05 20 06 a3 39 03 10
+  20 01 41 18 6a 21 01
+  20 02 41 18 6a 21 02
+  20 00 41 01 6b 22 00 0d 00
+0b 0b
+
+; mirror(n) — reflect XYZ about NX,NY,NZ. Each normal is unit length.
+95 81 80 80 00
+02 02 7f 07 7c
+20 00 41 80 80 01 4b 04 40 00 0b
+20 00 45 04 40 0f 0b
+41 80 80 30 21 02
+03 40
+  20 01 2b 03 00 22 03 20 01 2b 03 18 22 06 a2
+  20 01 2b 03 08 22 04 20 01 2b 03 20 22 07 a2 a0
+  20 01 2b 03 10 22 05 20 01 2b 03 28 22 08 a2 a0
+  22 09 20 09 a0 21 09             ; 2 * dot(v, normal)
+  20 02 20 03 20 06 20 09 a2 a1 39 03 00
+  20 02 20 04 20 07 20 09 a2 a1 39 03 08
+  20 02 20 05 20 08 20 09 a2 a1 39 03 10
+  20 01 41 30 6a 21 01
+  20 02 41 18 6a 21 02
+  20 00 41 01 6b 22 00 0d 00
+0b 0b
+
+; develop(n) — nonnegative finite RGB radiance to RGB8.
+ed 80 80 80 00
+02 02 7f 01 7c
+20 00 41 80 80 01 4b 04 40 00 0b
+20 00 45 04 40 0f 0b
+41 80 80 30 21 02
+20 00 41 03 6c 21 00             ; three channels per pixel
+03 40
+  20 02 20 01 2b 03 00 22 03 20 03
+  44 00 00 00 00 00 00 a0 3f a0 a3 ; light / (light + 1/32)
+  44 00 00 00 00 00 e0 6f 40 a2    ; * 255
+  44 00 00 00 00 00 00 e0 3f a0 ab ; + 0.5, truncate to u32
+  3a 00 00
+  20 01 41 08 6a 21 01
+  20 02 41 01 6a 21 02
+  20 00 41 01 6b 22 00 0d 00
+0b 0b
+
+; samples(n) — throw in 0..288 and 16 u16 shifts to 16 stratified u16s.
+83 81 80 80 00
+01 06 7f
+20 00 41 80 80 01 4b 04 40 00 0b
+20 00 45 04 40 0f 0b
+41 80 80 30 21 02
+03 40
+  20 01 2f 01 00 22 03 41 11 6e 21 04 ; slope = throw / 17
+  20 03 41 11 70 21 05                ; start = throw % 17
+  41 00 21 06
+  03 40
+    20 02
+    20 04 20 06 6c 20 05 6a 41 11 70 41 11 6c 20 04 6a
+    41 e3 01 6c                     ; ((slope*i + start) % 17 * 17 + slope) * 227
+    20 01 2f 01 02 6a 3b 01 00      ; add shift and wrap on store
+    20 01 41 02 6a 21 01
+    20 02 41 02 6a 21 02
+    20 06 41 01 6a 22 06 41 10 49 0d 00
+  0b
+  20 01 41 02 6a 21 01
+  20 00 41 01 6b 22 00 0d 00
+0b 0b
+
+; cached(n) — same draws, with all 289 zero-shift patterns at 0x140000.
+; Each group of eight u16 additions wraps independently in one SIMD operation.
+fc 80 80 80 00
+01 03 7f
+20 00 41 80 80 01 4b 04 40 00 0b
+20 00 45 04 40 0f 0b
+41 80 80 30 21 02
+03 40
+  20 01 2f 01 00 22 03 41 a1 02 4f 04 40 00 0b  ; trap if throw >= 289
+  20 03 41 05 74 41 80 80 d0 00 6a 21 03       ; base + 32 * throw
+  20 02
+  20 03 fd 00 04 00 20 01 fd 00 01 02 fd 8e 01 fd 0b 04 00
+  20 02
+  20 03 fd 00 04 10 20 01 fd 00 01 12 fd 8e 01 fd 0b 04 10
+  20 01 41 22 6a 21 01
+  20 02 41 20 6a 21 02
+  20 00 41 01 6b 22 00 0d 00
+0b 0b

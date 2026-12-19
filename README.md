@@ -1,18 +1,31 @@
 # Rattle to WebAssembly
 
-**An alpine path tracer in a single HTML file.** Move the sun, orbit the ridge and compare two ways to trace exactly the same rays. Everything runs in a browser worker on your CPU. No server, GPU, JavaScript framework or runtime downloads required.
+**TL;DR** — We turned eight modules from [Anthropic’s Rattle ray tracer](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer) into a working browser renderer. A small translator produces Rust, then Rust compiles to WebAssembly. The result runs on the CPU in a worker, even offline. You can reuse the approach to move expensive math off the UI thread and test whether the time saved outweighs moving the data.
 
-[**Launch the demo**](https://justbecauselabs.github.io/rattle-wasm/) · [Download the offline page](https://github.com/justbecauselabs/rattle-wasm/releases/latest/download/alpine-light.html) · [Read the porting guide](PORTING.md)
+[**Trace the mountain**](https://justbecauselabs.github.io/rattle-wasm/) · [**Benchmark your browser**](https://justbecauselabs.github.io/rattle-wasm/compare.html) · [Porting guide](PORTING.md) · [Offline renderer](https://github.com/justbecauselabs/rattle-wasm/releases/latest/download/alpine-light.html)
+
+Rattle’s sampler uses **289 repeating patterns**. Caching those patterns cut a batch of 4,096 requests from **69.86 to 8.76 µs in Chrome** and **65.00 to 7.32 µs in Safari**, including copies. The experiment also shows where typed JavaScript wins.
 
 [![Alpine light, a path-traced snowy mountain pass with sunlit trees, a timber cabin and a line of red flags](assets/ridge.png)](https://justbecauselabs.github.io/rattle-wasm/)
 
 *The included renderer produced this 704 × 440 frame at 48 samples per pixel. The live view starts with a still, then replaces it with progressively traced pixels.*
 
-We took eight modules from [Anthropic’s Rattle ray tracer](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/ray_tracer) and wrote a small, source-specific translator. Rust compiles the resulting code to a **53,736-byte Wasm module** in our reference build. Our additions include a scalar bounding volume hierarchy (BVH), a triangle mesh, a procedural scene and a browser UI.
+This independent experiment by **Just Because Labs** supports the eight pinned modules only. The translation drops proof annotations. Rattle’s formal guarantees do not transfer to this build. The alpine renderer is a 53,736-byte Wasm module in the reference build. We added a bounding volume hierarchy (BVH), a triangle mesh, a procedural scene and the browser UI.
 
-This is an independent experiment by **Just Because Labs**. It supports the eight pinned modules only. The translation drops proof annotations. Rattle’s formal guarantees do not transfer to this build.
+## Rattle, Rust, Zerolang or JavaScript?
 
-## Try the experiment
+[Run the five comparisons](https://justbecauselabs.github.io/rattle-wasm/compare.html). The second demo renders a mirrored sphere using the fastest qualifying implementation for each operation on your browser. It checks all **204,800 pixels** against a JavaScript reference before reporting success.
+
+| Cached sampling · 4,096 records | Typed JS | Rattle via Rust | Handwritten Rust | Zerolang |
+| --- | ---: | ---: | ---: | ---: |
+| Chrome on M4 | 71.29 µs | 8.76 µs | 8.63 µs | **7.73 µs** |
+| Safari on M4 | 72.22 µs | 7.32 µs | 7.25 µs | **6.35 µs** |
+
+The Rattle and Rust paths build their tables independently and share the lookup loop. Zerolang uses hand-authored Wasm SIMD. Rust won when computing samples from scratch. JavaScript won normalization and tone mapping in both browsers. For reflections, Zerolang won in Chrome and JavaScript won in Safari.
+
+These are warm CPU batch times on one shared Apple M4, including copies into and out of Wasm. Each cell is the median of three 14-round runs. [See all results, limitations and source](examples/) or [inspect the raw rounds](examples/results/). Game FPS and physical phone performance are separate measurements.
+
+## Try the alpine renderer
 
 1. Open the [demo](https://justbecauselabs.github.io/rattle-wasm/) or double-click `docs/index.html` in a local checkout.
 2. Switch between **Original solids** and **Terrain mesh**. Both views use the same height field. Try **Dusk** to see the cabin lights.
@@ -38,7 +51,7 @@ rustup target add wasm32-unknown-unknown
 ./build.sh
 ```
 
-Open `docs/index.html`. Generated Rust, the translation report and `rattle.wasm` live in `build/`. [PORTING.md](PORTING.md) walks through the translation, the memory boundary and the browser worker.
+Open `docs/index.html` for the alpine renderer or `docs/compare.html` for the comparison. Generated Rust, the translation report and `rattle.wasm` live in `build/`. [PORTING.md](PORTING.md) walks through the translation, the memory boundary and the browser worker.
 
 ## Check the result
 
@@ -47,6 +60,8 @@ python3 tests/pins.py
 node tests/api.cjs
 node tests/offline.cjs
 node tests/pixels.cjs
+node tests/comparisons.cjs
+node examples/bench.cjs 4096
 ```
 
 The pixel test compares **530,240 pixels across eight pairs**, including full-sequence reference hashes, multiple light angles, two geometry modes and larger images at lower sample counts. A changed hash or mismatched pixel fails the test. These comparisons can catch regressions. They cannot establish correctness for every camera, geometry or floating-point input.

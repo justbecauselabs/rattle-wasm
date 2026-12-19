@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where does Wasm win? · Just Because Labs</title>
+  <meta name="description" content="Run five CPU graphics tests in your browser. Compare Rattle, hand-written Rust, Zerolang and JavaScript on matching inputs, then check every pixel.">
+  <style>__STYLE__</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="https://github.com/justbecauselabs/rattle-wasm">
+      <svg width="34" height="25" viewBox="0 0 38 28" aria-hidden="true"><path d="M2 24L15 4l6 9 4-6 11 17zM10 24l7-10 7 10m-5 0 6-9 6 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>
+      Just Because Labs</a>
+    <nav><a href="https://justbecauselabs.github.io/rattle-wasm/">Alpine demo ↗</a><a href="https://github.com/justbecauselabs/rattle-wasm/tree/main/examples">Source ↗</a></nav>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="kicker">Browser experiments &nbsp; / &nbsp; 02</div>
+      <h1>Where does <br>Wasm win?</h1>
+      <p>Run the same graphics math in Rattle, Rust, Zerolang and JavaScript. See what changes when you count the cost of moving data.</p>
+    </div>
+    <figure>
+      <canvas width="640" height="320" aria-label="A chrome sphere reflecting mountains at sunset"></canvas>
+      <figcaption><span id="frame">Rendering reference…</span><button id="sun" disabled>Move sun ↗</button></figcaption>
+    </figure>
+  </section>
+  <section aria-label="Comparison">
+    <div class="tools">
+      <label>Batch size
+      <select id="size"><option value="32">32 records</option><option value="4096" selected>4,096 records</option><option value="16384">16,384 records</option></select></label>
+      <button id="start" class="primary">Run comparison <span>→</span></button>
+      <button id="save" disabled>Save JSON ↓</button>
+    </div>
+    <div id="track"><div id="progress"></div></div>
+    <div id="status" role="status">Ready · Runs locally in a worker. Keep this tab in front.</div>
+    <div class="bar">
+      <h2>Batch time <small>µs · lower is faster</small></h2>
+      <div class="tabs" role="group" aria-label="Time measurement">
+        <button id="copy" aria-pressed="true">With copies</button><button id="resident" aria-pressed="false">Resident</button>
+      </div>
+    </div>
+    <table aria-label="Median microseconds per batch">
+      <thead><tr><th scope="col">Operation</th><th scope="col">JS</th><th scope="col">Rattle</th><th scope="col">Rust</th><th scope="col">Zero<span>lang</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="note"></p>
+    <div id="selection" hidden></div>
+    <details>
+      <summary>How the comparison works</summary>
+      <p>Rattle goes through a small translator and the same Rust compiler as the handwritten Rust. Zerolang uses hand-authored Wasm bytes. JavaScript operates on typed arrays. Each path receives the same seeded data. This page requires Wasm SIMD to compare all four.</p>
+      <p>Each cell is the median of 14 warm rounds. Each path takes every position twice. The timer includes the batch call. JSON also records module startup and table setup separately. Very close results can trade places between runs.</p>
+      <p>Both sampling rows produce 16 values per record. The last row reuses a table of 289 patterns calculated separately by each implementation. The Rattle and Rust paths use the same Rust loop to apply their tables. Zerolang uses two explicit SIMD additions. The compiler can vectorize the Rust loops.</p>
+      <p>The picture uses the cached sampler, normals, reflections and tone mapping. Each operation uses the lowest median including copies among paths that beat JS by over 5% and win at least 10 of 14 rounds against JS. Otherwise it stays in JS. Every version must match all 204,800 reference pixels. The timings measure individual operations and exclude drawing the picture.</p>
+      <a href="https://github.com/justbecauselabs/rattle-wasm/tree/main/examples">Read the method and source ↗</a>
+    </details>
+  </section>
+  <footer>Independent experiment · Just Because Labs <a href="https://github.com/justbecauselabs/rattle-wasm/blob/main/NOTICE">Credits and license ↗</a></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>__CLIENT__</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "code": "valid",
+  "message": "valid WebAssembly module",
+  "section": null,
+  "funcIndex": null,
+  "offset": null,
+  "bytesHex": null,
+  "facts": {
+    "bytes": 768,
+    "sha256": "sha256:1257fe1b97512ad909c9410f743b4b8f6596a36110697ea4c39e9ba5589d8aed",
+    "profile": "zerolang-wasm32-browser-v1",
+    "types": 1,
+    "imports": 0,
+    "definedFuncs": 5,
+    "tables": 0,
+    "memories": 1,
+    "globals": 0,
+    "exports": 6,
+    "elements": 0,
+    "dataSegments": 0,
+    "instructions": 316,
+    "maxStackDepth": 4,
+    "usesSimd": true,
+    "usesMemoryGrow": false,
+    "allPaddedSizes": true
+  },
+  "oracle": {
+    "used": true,
+    "name": "builtin-wasm32",
+    "checked": 316
+  },
+  "disagreements": []
+}
