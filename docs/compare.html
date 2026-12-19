@@ -414,6 +414,18 @@ footer {
     white-space: nowrap;
   }
 }
+
+.assembly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  border-block: 1px solid var(--rule);
+  padding: 16px 0;
+  color: var(--sky);
+  font-size: 14px;
+}
+.assembly a { color: var(--acid); font-weight: 650; }
 </style>
 </head>
 <body>
@@ -435,6 +447,10 @@ footer {
       <figcaption><span id="frame">Rendering reference…</span><button id="sun" disabled>Move sun ↗</button></figcaption>
     </figure>
   </section>
+  <aside class="assembly">
+    <a href="https://justbecauselabs.github.io/rattle-wasm/assembly/">Try the assembly edition ↗</a>
+    <span>Same mountain, two builds. Compare every pixel, time 43 workloads and download the tuned packages.</span>
+  </aside>
   <section aria-label="Comparison">
     <div class="tools">
       <label>Batch size

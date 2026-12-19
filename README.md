@@ -4,6 +4,21 @@
 
 [**Play with the demos**](https://justbecauselabs.github.io/rattle-wasm/play/) · [**Run the benchmark**](https://justbecauselabs.github.io/rattle-wasm/compare.html) · [**Download packages**](#download-a-package) · [Porting guide](PORTING.md)
 
+## [Run the assembly edition](https://justbecauselabs.github.io/rattle-wasm/assembly/)
+
+Compare the original and tuned mountain pixel by pixel. Then time all 43 workloads locally and export the raw rounds. [Download the four experimental builds](https://justbecauselabs.github.io/rattle-wasm/assembly/#packages) or [reproduce the experiment](assembly/).
+
+| Same input, original → tuned | Chrome 159 | Safari 26.6.2 |
+| --- | ---: | ---: |
+| Generate 4,096 samples in Rattle, buffers in Wasm | 58.05 → 7.49 µs | 57.29 → 5.49 µs |
+| Same request through the package with validation and copies | 67.92 → 17.15 µs | 64.33 → 11.72 µs |
+| Render a 448 × 280 mountain with shadows and read back the pixels | 74.75 → 55.10 ms | 77.00 → 59.50 ms |
+| Render the full 640 × 320 studio image | 87.10 → 86.15 ms | 81.00 → 80.00 ms |
+
+Medians of 12 alternating pairs per workload on one Apple M4. Cached sequences were faster still. The studio changed by only about 1%. [Chrome data](assembly/evidence/chrome.json) · [Safari data](assembly/evidence/safari.json).
+
+## Interactive demos
+
 | [Shake the snow globe](https://justbecauselabs.github.io/rattle-wasm/play/#globe) | [Throw the mirror marbles](https://justbecauselabs.github.io/rattle-wasm/play/#marbles) |
 | --- | --- |
 | [![An alpine scene with falling snow inside a glass globe](assets/globe.webp)](https://justbecauselabs.github.io/rattle-wasm/play/#globe) | [![Reflective marbles floating above a dark field of rings](assets/marbles.webp)](https://justbecauselabs.github.io/rattle-wasm/play/#marbles) |

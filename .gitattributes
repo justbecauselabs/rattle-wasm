@@ -7,3 +7,6 @@ docs/compare.html linguist-generated=true
 docs/pkg/** linguist-generated=true
 *.webp binary
 *.wasm binary
+
+docs/assembly/** linguist-generated=true
+*.tgz binary

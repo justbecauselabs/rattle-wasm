@@ -1,5 +1,6 @@
 """Write a standalone worker + renderer. No remote scripts or runtime fetches."""
 
+import sys
 import base64
 import hashlib
 import json
@@ -7,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 web = ROOT / "web"
-wasm = (ROOT / "build/rattle.wasm").read_bytes()
+assembly = "--assembly" in sys.argv
+wasm = (ROOT / ("assembly/build/alpine.wasm" if assembly else "build/rattle.wasm")).read_bytes()
 poster = ROOT / "assets/ridge.png"
 notice_files = [
     ROOT / "NOTICE",
@@ -30,6 +32,9 @@ html = html.replace(
 )
 html = html.replace("__CLIENT__", (web / "app.js").read_text())
 (ROOT / "docs").mkdir(exist_ok=True)
-(ROOT / "docs/index.html").write_text(html)
+output = "docs/assembly/alpine.html" if assembly else "docs/index.html"
+if assembly:
+    html = html.replace("Rattle in the browser", "Assembly edition")
+(ROOT / output).write_text(html)
 print(f"{len(wasm):,} byte module · SHA-256 {hashlib.sha256(wasm).hexdigest()}")
-print("Open docs/index.html in your browser.")
+print(f"Open {output} in your browser.")

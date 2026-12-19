@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Wasm under the loupe · Just Because Labs</title>
+<meta name="description" content="Inspect two real path-traced frames and benchmark hand-tuned WebAssembly against Rattle, Rust and Zerolang on your own device.">
+<style>__STYLE__</style>
+</head><body>
+<main>
+<header>
+<a class="brand" href="https://github.com/justbecauselabs/rattle-wasm"><svg width="35" height="26" viewBox="0 0 38 28" aria-hidden="true"><path d="M2 24L15 4l6 9 4-6 11 17zM10 24l7-10 7 10m-5 0 6-9 6 9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>Just Because Labs</a>
+<nav><a href="../compare.html">Port comparison</a><a href="https://github.com/justbecauselabs/rattle-wasm/tree/main/assembly">Source ↗</a></nav>
+</header>
+<section class="hero">
+<div class="intro">
+<small>Browser experiments &nbsp; / &nbsp; 03</small>
+<h1>How fast can<br> Wasm go?</h1>
+<p>We rewrote two graphics loops in WebAssembly and taught a path tracer to skip unnecessary work. Check the pixels, then time both builds here.</p>
+<div class="actions"><button id="start" class="action">Run on my device &nbsp; →</button><a href="#packages">Get the builds ↓</a></div>
+<div id="status" role="status">12 paired rounds · Runs locally in a worker</div>
+</div>
+<div class="stage">
+<div class="view"><canvas id="view" width="448" height="280" aria-label="Alpine scene rendered with original and optimized Wasm"></canvas><span id="wait">Tracing two frames…</span></div>
+<div class="row"><div class="tabs" id="mode"><button data-view="0" aria-pressed="false">Original</button><button data-view="1" aria-pressed="true">Tuned</button><button data-view="2" aria-pressed="false">Difference</button></div>
+<button id="light">Dusk ↗</button></div>
+<div id="pixels" role="status">Comparing all four channels…</div>
+</div>
+</section>
+<section id="results">
+<div class="row title"><div><small>01 &nbsp; / &nbsp; Timings</small><h2>From a loop to a scene</h2></div>
+<div class="tabs" id="source"><button data-run="0" aria-pressed="true">Chrome</button><button data-run="1" aria-pressed="false">Safari</button><button data-run="2" aria-pressed="false" disabled>My device</button></div></div>
+<div class="row detail"><span id="host"></span><button id="save">Save JSON ↓</button></div>
+<div id="mainRows"></div>
+<p class="note">Each bar compares the median time for one workload. The thin line is v0.2.0. The colored line is the tuned build. Lower is faster. One win means the tuned build finished first in a pair.</p>
+<div class="row title math"><h3>4,096 records</h3><div class="tabs" id="scope"><button data-scope="copy" aria-pressed="true">With copies</button><button data-scope="resident" aria-pressed="false">Resident</button></div></div>
+<div id="mathRows"></div>
+<p id="control"></p>
+<details><summary>All timings, including package calls and small batches</summary><div id="all"></div></details>
+</section>
+<section class="notes">
+<div><small>02 &nbsp; / &nbsp; Inside the build</small><h2>What changed?</h2><a href="alpine.html">Explore the tuned mountain ↗</a></div>
+<div>
+<h3>Sixteen samples at a time</h3><p>Two eight-lane integer vectors generate a row of samples. A multiply and shift replace division by 17 over a bounded range. Rattle, Rust and Zerolang all use the same two tuned loops. Each speedup compares a port with its own original.</p>
+<h3>From light to RGB</h3><p>Pairs of 64-bit floats keep the original rounding order. The package also checks inputs by index, which saves more time on some engines than the assembly itself. The full table isolates both effects.</p>
+<h3>Shorter shadow searches</h3><p>A shadow ray can stop as soon as something blocks the light. Camera rays still find the nearest surface. The scene keeps the same camera, materials, bounce count and sample pattern.</p>
+</div>
+</section>
+<section id="packages"><small>03 &nbsp; / &nbsp; v0.3.0-asm.1</small><h2>Try a package</h2>
+<p>Install a tarball locally or load the Wasm directly. These experimental builds leave the <a href="https://github.com/justbecauselabs/rattle-wasm/releases/tag/v0.2.0">stable packages ↗</a> available.</p>
+<div id="files"></div>
+<a href="packages/SHA256SUMS">Verify checksums ↗</a>
+</section>
+<section class="method">
+<details><summary>How to read these results</summary>
+<p>Archived measurements come from one Apple M4 running macOS 26.7.1, with headless Chrome and native Safari in separate sessions. Every workload alternates which build goes first. Math loops use calibrated blocks. Copies include input and output transfers. Package calls also check inputs and allocate a result.</p>
+<p>Alpine rebuilds its acceleration structure, traces, and reads the pixels back. The small scenes use two samples per pixel and the large one uses one. The interactive preview above uses three. Studio renders a full 640 × 320 image with four samples per pixel. It spends much of its time in JavaScript.</p>
+<p>Browser clocks, device temperature and other tabs affect the numbers. These CPU measurements do not predict GPU performance or game frame rates. Save the raw rounds to inspect your own run.</p>
+</details>
+<details><summary>Source and licenses</summary><pre>__NOTICES__</pre></details>
+</section>
+<footer>Just Because Labs &nbsp; / &nbsp; Independent experiment <a href="../play/">Playground ↗</a></footer>
+</main>
+<script id="runs" type="application/json">__RUNS__</script>
+<script id="data" type="application/json">__INPUT__</script>
+<script id="worker" type="application/octet-stream">__WORKER__</script>
+<script>__CLIENT__</script>
+</body></html>
